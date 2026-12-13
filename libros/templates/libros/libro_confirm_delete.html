@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eliminar Libro - Biblioteca Digital</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .delete-card {
+            background-color: #1e293b;
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        .delete-card h1 {
+            font-size: 1.5rem;
+            color: #f87171;
+            margin-bottom: 1rem;
+        }
+        .delete-card p {
+            color: #cbd5e1;
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        .book-title {
+            color: #ffffff;
+            font-weight: bold;
+        }
+        .alert-warning-box {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 0.9rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        .btn-delete {
+            padding: 0.75rem 1.5rem;
+            background-color: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-delete:hover:not(:disabled) {
+            background-color: #dc2626;
+        }
+        .btn-delete:disabled {
+            background-color: #7f1d1d;
+            color: #fca5a5;
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .btn-cancel {
+            padding: 0.75rem 1.5rem;
+            background-color: #475569;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        .btn-cancel:hover {
+            background-color: #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="delete-card">
+        <h1>⚠️ Confirmar Eliminación</h1>
+        <p>¿Estás seguro de que deseas eliminar el libro <span class="book-title">"{{ libro.titulo }}"</span>? Esta acción no se puede deshacer.</p>
+
+        {% if error %}
+            <div class="alert-warning-box">
+                {{ error }}
+            </div>
+        {% elif prestamos_activos > 0 %}
+            <div class="alert-warning-box">
+                Este libro tiene <strong>{{ prestamos_activos }}</strong> préstamo(s) activo(s). Debes esperar a que lo(s) devuelvan antes de eliminarlo.
+            </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="btn-group">
+                {% if prestamos_activos > 0 %}
+                    <button type="submit" class="btn-delete" disabled>Sí, Eliminar</button>
+                {% else %}
+                    <button type="submit" class="btn-delete">Sí, Eliminar</button>
+                {% endif %}
+                <a href="{% url 'lista_libros' %}" class="btn-cancel">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mi Perfil - Biblioteca Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; }
+        .profile-card { background-color: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+        .profile-img { width: 140px; height: 140px; object-fit: cover; border-radius: 50%; border: 3px solid #38bdf8; background-color: #0f172a; }
+        .info-label { color: #38bdf8; font-weight: 600; }
+        .info-value { color: #f8fafc; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container mt-5" style="max-width: 650px;">
+        <div class="profile-card p-4 shadow">
+            <div class="text-center mb-4">
+                <!-- Foto de perfil adaptada con media_url en minúsculas -->
+                {% if usuario_mysql.foto %}
+                    <img src="{{ media_url }}{{ usuario_mysql.foto }}" alt="Foto" class="profile-img mb-3" 
+                         onerror="this.onerror=null; this.style.display='none'; document.getElementById('fallback-avatar').style.display='flex';">
+                    <div id="fallback-avatar" class="profile-img align-items-center justify-content-center mx-auto mb-3 fs-1 text-info fw-bold" style="display: none;">
+                        {{ usuario_mysql.usuario|slice:":1"|upper }}
+                    </div>
+                {% else %}
+                    <div class="profile-img d-flex align-items-center justify-content-center mx-auto mb-3 fs-1 text-info fw-bold">
+                        {{ usuario_mysql.usuario|slice:":1"|upper }}
+                    </div>
+                {% endif %}
+                
+                <h3 class="text-white">
+                    {{ usuario_mysql.nombre|default:"" }} 
+                    {{ usuario_mysql.primer_apellido|default:"" }} 
+                    {{ usuario_mysql.segundo_apellido|default:"" }}
+                </h3>
+                <p class="text-info">@{{ usuario_mysql.usuario }}</p>
+                <span class="badge bg-secondary">Clave: {{ usuario_mysql.clave_usuario }}</span>
+            </div>
+
+            <hr class="border-secondary">
+
+            <div class="row g-3 fs-6">
+                <div class="col-md-6">
+                    <span class="info-label">📧 Correo:</span> 
+                    <span class="info-value">{{ usuario_mysql.correo|default:"No registrado" }}</span>
+                </div>
+                <div class="col-md-6">
+                    <span class="info-label">📍 Dirección:</span> 
+                    <span class="info-value">{{ usuario_mysql.direccion|default:"No registrada" }}</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="info-label">🏙️ Municipio:</span> 
+                    <span class="info-value">{{ usuario_mysql.municipio|default:"N/D" }}</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="info-label">🗺️ Entidad:</span> 
+                    <span class="info-value">{{ usuario_mysql.entidad_federativa|default:"N/D" }}</span>
+                </div>
+                <div class="col-md-4">
+                    <span class="info-label">📌 Estado:</span> 
+                    <span class="info-value">{{ usuario_mysql.estado|default:"N/D" }}</span>
+                </div>
+                <div class="col-12 mt-3 pt-2 border-top border-secondary">
+                    <small class="text-light">📅 Cuenta dada de alta el: {{ usuario_mysql.fecha_alta|date:"d/m/Y H:i"|default:"N/D" }}</small>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <a href="{% url 'lista_libros' %}" class="btn btn-primary px-4">← Volver al Catálogo</a>
+                <a href="{% url 'editar_mi_perfil' %}" class="btn btn-warning px-4 text-dark fw-bold">✏️ Editar Perfil</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

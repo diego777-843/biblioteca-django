@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.nombre_biblioteca|default:"Biblioteca Digital" }}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b1120; color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; }
+        .navbar { background: linear-gradient(135deg, #1e293b, #0f172a); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; flex-wrap: wrap; gap: 1rem; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand img { height: 40px; width: 40px; object-fit: cover; border-radius: 8px; }
+        .brand h1 { font-size: 1.5rem; color: #ffffff; }
+        .search-form { display: flex; gap: 0.5rem; flex: 1; max-width: 400px; }
+        .search-form input { flex: 1; padding: 0.6rem 1rem; background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #fff; outline: none; }
+        .btn-search { background-color: #2563eb; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-search:hover { background-color: #1d4ed8; }
+        .nav-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+        .btn-action { padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; text-decoration: none; color: white; font-size: 0.9rem; display: inline-block; text-align: center; }
+        .btn-add { background-color: #22c55e; }
+        .btn-add:hover { background-color: #16a34a; }
+        .btn-config { background-color: #3b82f6; }
+        .btn-config:hover { background-color: #2563eb; }
+        .btn-prestamos { background-color: #0ea5e9; }
+        .btn-prestamos:hover { background-color: #0284c7; }
+        .btn-prestar { background-color: #10b981; }
+        .btn-prestar:hover { background-color: #059669; }
+        .btn-perfil { background-color: #6366f1; } /* Color índigo para el botón de perfil */
+        .btn-perfil:hover { background-color: #4f46e5; }
+        .btn-usuarios { background-color: #8b5cf6; } 
+        .btn-usuarios:hover { background-color: #7c3aed; }
+        .btn-logout { background-color: #ef4444; }
+        .btn-logout:hover { background-color: #dc2626; }
+        .main-container { display: flex; flex: 1; padding: 2rem; gap: 2rem; }
+        .sidebar { width: 250px; background-color: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; height: fit-content; }
+        .sidebar h3 { font-size: 1.1rem; margin-bottom: 1rem; color: #cbd5e1; border-bottom: 1px solid #334155; padding-bottom: 0.5rem; }
+        .sidebar ul { list-style: none; }
+        .sidebar li { margin-bottom: 0.6rem; color: #94a3b8; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
+        .content { flex: 1; }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+        .book-card { background-color: #1e293b; border-radius: 12px; overflow: hidden; border: 1px solid #334155; display: flex; flex-direction: column; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .book-cover { width: 100%; height: 300px; object-fit: cover; background-color: #0f172a; }
+        .book-info { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+        .book-title { font-size: 1.1rem; font-weight: bold; color: #fff; }
+        .book-author { font-size: 0.9rem; color: #38bdf8; margin-bottom: 0.5rem; }
+        .book-detail { font-size: 0.85rem; color: #94a3b8; display: flex; justify-content: space-between; }
+        .book-actions { padding: 1rem; background-color: #0f172a; display: flex; gap: 0.5rem; border-top: 1px solid #334155; }
+        .btn-edit, .btn-delete { flex: 1; padding: 0.5rem; text-align: center; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+        .btn-edit { background-color: #f59e0b; color: #fff; }
+        .btn-edit:hover { background-color: #d97706; }
+        .btn-delete { background-color: #ef4444; color: #fff; }
+        .btn-delete:hover { background-color: #dc2626; }
+        .no-books { grid-column: 1 / -1; text-align: center; padding: 3rem; color: #94a3b8; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="brand">
+            {% if config.foto_logo %}
+                <img src="{{ config.foto_logo.url }}" alt="Logo">
+            {% endif %}
+            <h1>{{ config.nombre_biblioteca|default:"Biblioteca Digital" }}</h1>
+        </div>
+
+        <form method="GET" action="" class="search-form">
+            <input type="text" name="q" placeholder="Buscar título, autor..." value="{{ query }}">
+            <button type="submit" class="btn-search">Buscar</button>
+        </form>
+
+        <div class="nav-actions">
+            <!-- BOTONES DE PRÉSTAMOS Y PERFIL VISIBLES PARA TODOS LOS USUARIOS -->
+            <a href="{% url 'perfil_usuario' %}" class="btn-action btn-perfil">👤 Mi Perfil</a>
+            <a href="{% url 'lista_prestamos' %}" class="btn-action btn-prestamos">📚 Mis Préstamos</a>
+            <a href="{% url 'registrar_prestamo' %}" class="btn-action btn-prestar">➕ Prestar Libro</a>
+
+            <!-- SOLO LOS ADMINISTRADORES VEN ESTOS BOTONES -->
+            {% if request.user.is_staff %}
+                <a href="{% url 'admin_usuarios' %}" class="btn-action btn-usuarios">👥 Usuarios</a>
+                <a href="{% url 'agregar_libro' %}" class="btn-action btn-add">+ Nuevo Libro</a>
+                <a href="{% url 'editar_configuracion' %}" class="btn-action btn-config">⚙️ Configurar</a>
+            {% endif %}
+            
+            <!-- Botón de Cerrar Sesión visible para todos -->
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-action btn-logout" style="border:none; cursor:pointer;">Cerrar Sesión</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Contenido Principal con Sidebar -->
+    <div class="main-container">
+        
+        <!-- Barra lateral de Categorías -->
+        <aside class="sidebar">
+            <h3>Categorías</h3>
+            <ul>
+                <li><a href="{% url 'lista_libros' %}" style="color: #cbd5e1; text-decoration: none;">📚 Todos los libros</a></li>
+                
+                {% for cat in categorias %}
+                    {% if cat %}
+                        <li>
+                            🔹 <a href="{% url 'libros_por_categoria' cat %}" style="color: #94a3b8; text-decoration: none;">
+                                {{ cat }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% empty %}
+                    <li>Sin categorías</li>
+                {% endfor %}
+            </ul>
+        </aside>
+
+        <!-- Catálogo de Libros -->
+        <main class="content">
+            <div class="books-grid">
+                {% for libro in libros %}
+                    <div class="book-card">
+                        {% if libro.portada %}
+                            <img src="/media/portadas/{{ libro.portada }}" alt="{{ libro.titulo }}" class="book-cover">
+                        {% else %}
+                            <div class="book-cover" style="display:flex; align-items:center; justify-content:center; color:#64748b;">Sin Portada</div>
+                        {% endif %}
+                        
+                        <div class="book-info">
+                            <div class="book-title">{{ libro.titulo }}</div>
+                            <div class="book-author">{{ libro.autor }}</div>
+                            <div class="book-detail"><span>Editorial:</span> <span>{{ libro.editorial|default:"N/A" }}</span></div>
+                            <div class="book-detail"><span>Publicación:</span> <span>{{ libro.anio_publicacion|default:"N/A" }}</span></div>
+                            <div class="book-detail"><span>Páginas:</span> <span>{{ libro.num_paginas|default:"N/A" }}</span></div>
+                            <div class="book-detail"><span>Pasta:</span> <span>{{ libro.tipo_pasta|default:"N/A" }}</span></div>
+                        </div>
+
+                        <!-- SOLO LOS ADMINISTRADORES VEN LOS BOTONES DE EDITAR Y ELIMINAR -->
+                        {% if request.user.is_staff %}
+                            <div class="book-actions">
+                                <a href="{% url 'editar_libro' libro.id %}" class="btn-edit">Editar</a>
+                                <a href="{% url 'eliminar_libro' libro.id %}" class="btn-delete">Eliminar</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <div class="no-books">
+                        <p>No se encontraron libros registrados en la base de datos.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </main>
+
+    </div>
+
+</body>
+</html>

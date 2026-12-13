@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración - Biblioteca Digital</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 2rem 1rem; }
+        .form-card { background-color: #1e293b; padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 500px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border: 1px solid #334155; }
+        .form-header { border-bottom: 1px solid #334155; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .form-header h1 { font-size: 1.5rem; color: #ffffff; }
+        form p { margin-bottom: 1.2rem; }
+        form label { display: block; margin-bottom: 0.45rem; color: #cbd5e1; font-size: 0.95rem; font-weight: 500; }
+        form input[type="text"] { width: 100%; padding: 0.75rem 1rem; background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #f8fafc; font-size: 1rem; outline: none; }
+        form input[type="file"] { color: #cbd5e1; padding: 0.5rem 0; }
+        .audit-box { background-color: #0f172a; border: 1px solid #334155; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.85rem; color: #94a3b8; }
+        .audit-box span { color: #38bdf8; font-weight: 600; }
+        .btn-group { display: flex; gap: 1rem; margin-top: 2rem; }
+        .btn-submit { flex: 1; padding: 0.85rem; background-color: #22c55e; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; }
+        .btn-submit:hover { background-color: #16a34a; }
+        .btn-cancel { padding: 0.85rem 1.5rem; background-color: #475569; color: #ffffff; text-decoration: none; border-radius: 8px; font-size: 1rem; font-weight: 600; text-align: center; transition: background-color 0.2s; }
+        .btn-cancel:hover { background-color: #334155; }
+    </style>
+</head>
+<body>
+    <div class="form-card">
+        <div class="form-header">
+            <h1>⚙️ Configurar Biblioteca</h1>
+        </div>
+
+        <!-- Muestra el registro de quién hizo el último cambio -->
+        <div class="audit-box">
+            Última modificación por: <span>{{ config.modificado_por.username|default:"Sistema / Ninguno" }}</span><br>
+            Fecha y hora: <span>{{ config.actualizado_en|date:"d/m/Y H:i" }}</span>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            
+            <div class="btn-group">
+                <button type="submit" class="btn-submit">💾 Guardar Cambios</button>
+                <a href="{% url 'lista_libros' %}" class="btn-cancel">Volver</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

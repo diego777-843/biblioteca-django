@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Mi Perfil - Biblioteca Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container mt-4 mb-5" style="max-width: 700px;">
+        <h2>Editar Mis Datos y Foto de Perfil</h2>
+        <hr class="border-secondary">
+
+        <form method="POST" enctype="multipart/form-data" class="p-4 rounded shadow" style="background-color: #1e293b; border: 1px solid #334155;">
+            {% csrf_token %}
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Nombre</label>
+                    <input type="text" name="nombre" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.nombre|default:'' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Primer Apellido</label>
+                    <input type="text" name="primer_apellido" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.primer_apellido|default:'' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Segundo Apellido</label>
+                    <input type="text" name="segundo_apellido" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.segundo_apellido|default:'' }}">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Correo Electrónico</label>
+                <input type="email" name="correo" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.correo|default:'' }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Dirección</label>
+                <input type="text" name="direccion" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.direccion|default:'' }}">
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Municipio</label>
+                    <input type="text" name="municipio" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.municipio|default:'' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Entidad Federativa</label>
+                    <input type="text" name="entidad_federativa" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.entidad_federativa|default:'' }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Estado</label>
+                    <input type="text" name="estado" class="form-control bg-dark text-white border-secondary" value="{{ usuario_mysql.estado|default:'' }}">
+                </div>
+            </div>
+
+            <!-- CAMPO DE FOTO AGREGADO -->
+            <div class="mb-4">
+                <label class="form-label fw-bold">📷 Cambiar Foto de Perfil</label>
+                <input type="file" name="foto" class="form-control bg-dark text-white border-secondary">
+                {% if usuario_mysql.foto %}
+                    <small class="text-muted mt-1 d-block">Ya cuentas con una foto cargada. Si seleccionas otra, se reemplazará.</small>
+                {% endif %}
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-success px-4">Guardar Cambios</button>
+                <a href="{% url 'perfil_usuario' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Libro - Biblioteca Digital</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        .form-card {
+            background-color: #1e293b;
+            padding: 2.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid #334155;
+        }
+        .form-header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .form-header h1 {
+            font-size: 1.6rem;
+            color: #ffffff;
+        }
+        /* Estilo para la caja de auditoría de fechas */
+        .audit-box {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        .audit-box strong {
+            color: #e2e8f0;
+        }
+        .mt-1 {
+            margin-top: 0.35rem;
+        }
+        form div {
+            margin-bottom: 1.2rem;
+        }
+        form label {
+            display: block;
+            margin-bottom: 0.45rem;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        form input[type="text"],
+        form input[type="number"],
+        form select,
+        form textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #f8fafc;
+            font-size: 1rem;
+            outline: none;
+        }
+        form input[type="file"] {
+            color: #cbd5e1;
+            padding: 0.5rem 0;
+        }
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .btn-submit {
+            flex: 1;
+            padding: 0.85rem;
+            background-color: #22c55e;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-submit:hover {
+            background-color: #16a34a;
+        }
+        .btn-cancel {
+            padding: 0.85rem 1.5rem;
+            background-color: #475569;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            transition: background-color 0.2s;
+        }
+        .btn-cancel:hover {
+            background-color: #334155;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-card">
+        <div class="form-header">
+            <h1>📚 Registrar / Editar Libro</h1>
+        </div>
+
+        <!-- SECCIÓN DE AUDITORÍA: Muestra fechas de alta y edición si el libro ya existe -->
+        {% if libro and libro.pk %}
+            <div class="audit-box">
+                <div><strong>📅 Fecha de alta:</strong> {{ libro.fecha_alta|date:"d/m/Y H:i"|default:"No registrada" }}</div>
+                <div class="mt-1"><strong>✏️ Última edición:</strong> {{ libro.fecha_edicion|date:"d/m/Y H:i"|default:"Sin modificaciones" }}</div>
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {{ form.non_field_errors }}
+
+            <div>
+                <label for="{{ form.titulo.id_for_label }}">{{ form.titulo.label }}</label>
+                {{ form.titulo }}
+                {{ form.titulo.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.autor.id_for_label }}">{{ form.autor.label }}</label>
+                {{ form.autor }}
+                {{ form.autor.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.editorial.id_for_label }}">{{ form.editorial.label }}</label>
+                {{ form.editorial }}
+                {{ form.editorial.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.anio_publicacion.id_for_label }}">{{ form.anio_publicacion.label }}</label>
+                {{ form.anio_publicacion }}
+                {{ form.anio_publicacion.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.num_paginas.id_for_label }}">{{ form.num_paginas.label }}</label>
+                {{ form.num_paginas }}
+                {{ form.num_paginas.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.tipo_pasta.id_for_label }}">{{ form.tipo_pasta.label }}</label>
+                {{ form.tipo_pasta }}
+                {{ form.tipo_pasta.errors }}
+            </div>
+
+            <div>
+                <label>{{ form.categorias.label }}</label>
+                <div style="background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 0.75rem 1rem; max-height: 150px; overflow-y: auto;">
+                    {{ form.categorias }}
+                </div>
+                {{ form.categorias.errors }}
+            </div>
+
+            <div>
+                <label for="{{ form.portada.id_for_label }}">{{ form.portada.label }}</label>
+                {{ form.portada }}
+                {{ form.portada.errors }}
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" class="btn-submit">💾 Guardar Libro</button>
+                <a href="{% url 'lista_libros' %}" class="btn-cancel">Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

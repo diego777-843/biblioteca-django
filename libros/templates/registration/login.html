@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Biblioteca Digital</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #0b1120; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 1rem; }
+        .login-card { background-color: #1e293b; padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border: 1px solid #334155; }
+        .login-header { text-align: center; margin-bottom: 1.5rem; }
+        .login-header h1 { font-size: 1.5rem; color: #ffffff; margin-bottom: 0.5rem; }
+        .login-header p { color: #94a3b8; font-size: 0.9rem; }
+        form p { margin-bottom: 1rem; }
+        form label { display: block; margin-bottom: 0.4rem; color: #cbd5e1; font-size: 0.9rem; font-weight: 500; }
+        form input { width: 100%; padding: 0.75rem 1rem; background-color: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #f8fafc; font-size: 1rem; outline: none; }
+        form input:focus { border-color: #3b82f6; }
+        .errorlist { color: #ef4444; font-size: 0.85rem; list-style: none; margin-bottom: 1rem; }
+        .btn-submit { width: 100%; padding: 0.85rem; background-color: #2563eb; color: #ffffff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s; margin-top: 1rem; }
+        .btn-submit:hover { background-color: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h1>🔐 Iniciar Sesión</h1>
+            <p>Acceso al Sistema</p>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-submit">Entrar al Sistema</button>
+        </form>
+    </div>
+</body>
+</html>

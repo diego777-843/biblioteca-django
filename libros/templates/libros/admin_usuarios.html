@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrar Usuarios - Biblioteca Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b1120; color: #f8fafc; }
+        .table-dark { background-color: #1e293b; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container-fluid mt-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>👥 Gestión de Usuarios Registrados</h2>
+            <div>
+                <a href="{% url 'admin_agregar_usuario' %}" class="btn btn-success">➕ Nuevo Usuario</a>
+                <a href="{% url 'lista_libros' %}" class="btn btn-secondary">← Volver al Catálogo</a>
+            </div>
+        </div>
+
+        <div class="table-responsive bg-secondary p-3 rounded shadow">
+            <table class="table table-dark table-striped align-middle fs-6">
+                <thead>
+                    <tr>
+                        <th>Clave</th>
+                        <th>Usuario</th>
+                        <th>Nombre Completo</th>
+                        <th>Correo</th>
+                        <th>Dirección / Municipio</th>
+                        <th>Estado</th>
+                        <th>Alta / Edición</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td><code>{{ u.clave_usuario }}</code></td>
+                        <td><strong>{{ u.usuario }}</strong></td>
+                        <td>{{ u.nombre|default:"" }} {{ u.primer_apellido|default:"" }} {{ u.segundo_apellido|default:"" }}</td>
+                        <td>{{ u.correo|default:"N/D" }}</td>
+                        <td>{{ u.direccion|default:"N/D" }}, {{ u.municipio|default:"" }}</td>
+                        <td>{{ u.estado|default:"N/D" }}</td>
+                        <td>
+                            <small class="text-info">Alta: {{ u.fecha_alta|date:"d/m/Y"|default:"N/D" }}</small><br>
+                            <small class="text-warning">Mod: {{ u.fecha_edicion|date:"d/m/Y H:i"|default:"N/D" }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'admin_editar_usuario' u.pk %}" class="btn btn-warning btn-sm">Editar</a>
+                            <a href="{% url 'admin_eliminar_usuario' u.pk %}" class="btn btn-danger btn-sm">Eliminar</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">No hay usuarios registrados en la base de datos.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
