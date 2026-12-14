@@ -1,17 +1,12 @@
 {
-  "version": 2,
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "django",
   "buildCommand": "python manage.py collectstatic --noinput",
-  "builds": [
+  "outputDirectory": "staticfiles",
+  "rewrites": [
     {
-      "src": "config/wsgi.py",
-      "use": "@vercel/python",
-      "config": { "maxLambdaSize": "15mb", "runtime": "python3.11" }
-    }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "config/wsgi.py"
+      "source": "/(.*)",
+      "destination": "/config/wsgi.py"
     }
   ]
 }
