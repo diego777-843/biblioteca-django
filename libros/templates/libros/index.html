@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load media_extras %}
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -102,7 +103,7 @@
                 {% for cat in categorias %}
                     {% if cat %}
                         <li>
-                            🔹 <a href="{% url 'libros_por_categoria' cat %}" style="color: #94a3b8; text-decoration: none;">
+                            🔹 <a href="{% url 'libros_por_categoria' cat|slugify %}" style="color: #94a3b8; text-decoration: none;">
                                 {{ cat }}
                             </a>
                         </li>
@@ -119,7 +120,7 @@
                 {% for libro in libros %}
                     <div class="book-card">
                         {% if libro.portada %}
-                            <img src="/media/portadas/{{ libro.portada }}" alt="{{ libro.titulo }}" class="book-cover">
+                            <img src="{{ libro.portada|portada_url }}" alt="{{ libro.titulo }}" class="book-cover">
                         {% else %}
                             <div class="book-cover" style="display:flex; align-items:center; justify-content:center; color:#64748b;">Sin Portada</div>
                         {% endif %}

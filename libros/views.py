@@ -1,4 +1,5 @@
 import uuid
+import unicodedata
 from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
@@ -11,28 +12,49 @@ from .models import Libro, Categoria, ConfiguracionBiblioteca, Prestamo, Usuario
 from .forms import LibroForm, ConfiguracionForm, RegistroForm, PrestamoForm
 
 # 1. LISTAR / BUSCAR Y FILTRAR LIBROS POR CATEGORÍA
+CATEGORIAS_FIJAS = ['Novela', 'Ciencia Ficción', 'Fantasía', 'Historia']
+
+
+def _sin_acentos(texto):
+    return ''.join(
+        c for c in unicodedata.normalize('NFKD', texto or '')
+        if not unicodedata.combining(c)
+    )
+
+
+def _slug_categoria(nombre):
+    return _sin_acentos(nombre).lower().replace(' ', '-')
+
+
 @login_required
 def lista_libros(request, categoria_nombre=None):
     query = request.GET.get('q', '')
     libros = Libro.objects.all()
     
     if categoria_nombre:
-        libros = libros.filter(categoria__iexact=categoria_nombre)
+        # La URL usa un slug ASCII (p. ej. 'ciencia-ficcion'); lo mapeamos al nombre real
+        canonica = next(
+            (c for c in CATEGORIAS_FIJAS if _slug_categoria(c) == categoria_nombre.lower()),
+            categoria_nombre,
+        )
+        # Coincide aunque la categoría guardada tenga (o no) tildes o mayúsculas
+        variantes = {canonica, _sin_acentos(canonica)}
+        filtro = Q()
+        for variante in variantes:
+            filtro |= Q(categoria__iexact=variante)
+        libros = libros.filter(filtro)
     elif query:
         libros = libros.filter(
             Q(titulo__icontains=query) |
             Q(autor__icontains=query)
         )
     
-    # Lista fija de categorías que quieres mostrar siempre en el menú
-    categorias_fijas = ['Novela', 'Ciencia Ficción', 'Fantasía', 'Historia']
-    
     config, created = ConfiguracionBiblioteca.objects.get_or_create(pk=1)
     
     return render(request, 'libros/index.html', {
         'libros': libros, 
         'query': query,
-        'categorias': categorias_fijas,  # Enviamos la lista fija a la plantilla
+        'categorias': CATEGORIAS_FIJAS,
         'config': config,
         'categoria_activa': categoria_nombre
     })

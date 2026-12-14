@@ -163,14 +163,37 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STORAGES = {
-    'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
-    },
-    'staticfiles': {
-        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
-    },
-}
+
+# Almacenamiento de archivos subidos (media).
+# En producción usa el bucket S3-compatible de Railway; en local, el disco.
+if os.environ.get('S3_ACCESS_KEY_ID'):
+    STORAGES = {
+        'default': {
+            'BACKEND': 'storages.backends.s3.S3Storage',
+            'OPTIONS': {
+                'bucket_name': os.environ.get('S3_BUCKET', 'biblioteca-media'),
+                'access_key': os.environ['S3_ACCESS_KEY_ID'],
+                'secret_key': os.environ['S3_SECRET_ACCESS_KEY'],
+                'endpoint_url': os.environ.get('S3_ENDPOINT_URL', 'https://t3.storageapi.dev'),
+                'region_name': os.environ.get('S3_REGION', 'auto'),
+                'addressing_style': 'virtual',
+                'querystring_auth': True,
+                'querystring_expire': 604800,
+            },
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+        },
+    }
+else:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+        },
+    }
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

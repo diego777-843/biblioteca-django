@@ -3,3 +3,5 @@ whitenoise==6.8.2
 PyMySQL==1.1.1
 cryptography==41.0.4
 Pillow==11.0.0
+django-storages[s3]==1.14.6
+boto3==1.44.23

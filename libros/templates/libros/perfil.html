@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load media_extras %}
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -18,7 +19,7 @@
             <div class="text-center mb-4">
                 <!-- Foto de perfil adaptada con media_url en minúsculas -->
                 {% if usuario_mysql.foto %}
-                    <img src="{{ media_url }}{{ usuario_mysql.foto }}" alt="Foto" class="profile-img mb-3" 
+                    <img src="{{ usuario_mysql.foto|media_url }}" alt="Foto" class="profile-img mb-3" 
                          onerror="this.onerror=null; this.style.display='none'; document.getElementById('fallback-avatar').style.display='flex';">
                     <div id="fallback-avatar" class="profile-img align-items-center justify-content-center mx-auto mb-3 fs-1 text-info fw-bold" style="display: none;">
                         {{ usuario_mysql.usuario|slice:":1"|upper }}
