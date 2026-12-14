@@ -148,12 +148,20 @@ def eliminar_libro(request, pk):
 # 6. REGISTRO DE NUEVOS USUARIOS (Sincronizado con la tabla 'usuarios' de MySQL)
 def registrar_usuario(request):
     if request.method == 'POST':
-        form = RegistroForm(request.POST)
+        form = RegistroForm(request.POST, request.FILES)
         if form.is_valid():
             user = form.save(commit=False)
             user.set_password(form.cleaned_data['password'])
             user.save()
-            
+
+            datos = form.cleaned_data
+            foto = datos.get('foto')
+            ruta_foto = None
+            if foto:
+                ruta_foto = default_storage.save(
+                    f'usuarios/{uuid.uuid4().hex[:6]}_{foto.name}', foto
+                )
+
             # Sincronizamos y creamos el registro automático en la tabla 'usuarios' de MySQL
             Usuario.objects.get_or_create(
                 usuario=user.username,
@@ -161,7 +169,15 @@ def registrar_usuario(request):
                     'clave_usuario': f"USR-{uuid.uuid4().hex[:6].upper()}",
                     'password': user.password,
                     'correo': user.email,
-                    'nombre': user.username,
+                    'nombre': datos.get('nombre') or user.username,
+                    'primer_apellido': datos.get('primer_apellido'),
+                    'segundo_apellido': datos.get('segundo_apellido'),
+                    'direccion': datos.get('direccion'),
+                    'municipio': datos.get('municipio'),
+                    'entidad_federativa': datos.get('entidad_federativa'),
+                    'estado': datos.get('estado'),
+                    'foto': ruta_foto,
+                    'fecha_alta': timezone.now(),
                 }
             )
             

@@ -40,15 +40,26 @@ class ConfiguracionForm(forms.ModelForm):
         model = ConfiguracionBiblioteca
         fields = ['nombre_biblioteca', 'foto_logo']
 
-# --- FORMULARIO DE REGISTRO CON TELÉFONO Y CONTRASEÑAS ---
+# --- FORMULARIO DE REGISTRO DE USUARIOS ---
 class RegistroForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput, label="Contraseña")
     confirmar_password = forms.CharField(widget=forms.PasswordInput, label="Confirmar Contraseña")
-    telefono = forms.CharField(max_length=15, required=False, label="Número de Celular")
+    nombre = forms.CharField(max_length=60, required=False, label="Nombre")
+    primer_apellido = forms.CharField(max_length=60, required=False, label="Primer Apellido")
+    segundo_apellido = forms.CharField(max_length=60, required=False, label="Segundo Apellido")
+    direccion = forms.CharField(max_length=120, required=False, label="Dirección")
+    municipio = forms.CharField(max_length=60, required=False, label="Municipio")
+    entidad_federativa = forms.CharField(max_length=60, required=False, label="Entidad Federativa")
+    estado = forms.CharField(max_length=30, required=False, label="Estado")
+    foto = forms.ImageField(required=False, label="Foto de Perfil")
 
     class Meta:
         model = User
         fields = ['username', 'email']
+        labels = {
+            'username': 'Usuario (Username)',
+            'email': 'Correo',
+        }
 
     def clean(self):
         cleaned_data = super().clean()
