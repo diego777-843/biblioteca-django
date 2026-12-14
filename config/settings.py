@@ -27,7 +27,7 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -40,6 +40,15 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in os.environ.get('CSRF_TRUSTED_ORIGINS', 'https://*.vercel.app').split(',')
     if origin.strip()
 ]
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -89,16 +98,33 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DB_NAME', os.environ.get('MYSQLDATABASE', 'biblioteca_escolar')),
-        'USER': os.environ.get('DB_USER', os.environ.get('MYSQLUSER', 'root')),
-        'PASSWORD': os.environ.get('DB_PASSWORD', os.environ.get('MYSQLPASSWORD', os.environ.get('MYSQL_ROOT_PASSWORD', ''))),
-        'HOST': os.environ.get('DB_HOST', os.environ.get('MYSQLHOST', 'localhost')),
-        'PORT': os.environ.get('DB_PORT', os.environ.get('MYSQLPORT', '3306')),
+if any(os.environ.get(name) for name in (
+    'DB_HOST', 'DB_NAME', 'MYSQLHOST', 'MYSQLDATABASE',
+)):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DB_NAME', os.environ.get('MYSQLDATABASE', 'railway')),
+            'USER': os.environ.get('DB_USER', os.environ.get('MYSQLUSER', 'root')),
+            'PASSWORD': os.environ.get(
+                'DB_PASSWORD',
+                os.environ.get(
+                    'MYSQLPASSWORD',
+                    os.environ.get('MYSQL_ROOT_PASSWORD', ''),
+                ),
+            ),
+            'HOST': os.environ.get('DB_HOST', os.environ.get('MYSQLHOST', 'localhost')),
+            'PORT': os.environ.get('DB_PORT', os.environ.get('MYSQLPORT', '3306')),
+            'CONN_MAX_AGE': 600,
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
